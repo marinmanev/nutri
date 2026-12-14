@@ -1,0 +1,14 @@
+# build output (the APK goes to GitHub Releases instead)
+nutrition-app/build/
+*.apk
+*.apks
+# test pages
+nutrition-app/test.html
+# secrets: never commit
+*.jks
+*.keystore
+keystore.pass
+*.pass
+.env
+*.idsig
+*.7z
