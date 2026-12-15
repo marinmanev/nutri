@@ -213,5 +213,6 @@ loop:'кръг','there & back':'отиване и връщане','⚠️ Could 
 'thyme and black pepper':'мащерка и черен пипер',
 'paprika, garlic and dill':'червен пипер, чесън и копър',
 'paprika and black pepper':'червен пипер и черен пипер',
-'dried mint and savory':'джоджен и чубрица'
+'dried mint and savory':'джоджен и чубрица',
+'🥄 Household measures':'🥄 Мерки у дома'
 };

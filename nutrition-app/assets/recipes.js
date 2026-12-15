@@ -202,7 +202,7 @@ function openRecipe(name,hint,items,type,kcal){
   $('shT').textContent='👩‍🍳 '+name;
   $('shG').textContent=T('About {0} min · {1} kcal · 1 portion',R.min,Math.round(kcal||items.reduce((s,i)=>s+i.k,0)));
   $('shPer').innerHTML='';
-  $('shI').innerHTML=`<h4 class="rh">${T('🛒 Ingredients')}</h4><ul class="ing">${items.map(i=>{const F=FOODS[i.id];const u=F.unit?` (${i.g/F.unit} ${I18N.unit(F,i.g/F.unit)})`:'';return`<li><span>${F.e} ${esc(F.n)}</span><b>${i.g} ${G}${u}</b></li>`}).join('')}
+  $('shI').innerHTML=`<h4 class="rh">${T('🛒 Ingredients')}</h4><ul class="ing">${items.map(i=>{const F=FOODS[i.id];const u=MEASURE.label(i.id,i.g);return`<li><span>${F.e} ${esc(F.n)}</span><b>${i.g} ${G}${u?`<small>${u}</small>`:''}</b></li>`}).join('')}
     <li><span>${T('🧂 Salt, pepper, herbs, lemon')}</span><b>${T('to taste')}</b></li></ul>
     <h4 class="rh">${T('🔥 How to cook')}</h4><ol class="steps">${R.steps.map(s=>`<li>${esc(s)}</li>`).join('')}</ol>
     <p class="rtip">💡 ${esc(R.tip)}</p>`;

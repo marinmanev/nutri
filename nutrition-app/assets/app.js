@@ -115,7 +115,7 @@ function renderPlan(){
     <article class="card meal">
       <div class="hd"><span class="tm">${m.time}</span><div><span class="mealname">${esc(m.label)}</span><h3>${esc(m.tpl.n)}</h3></div><span class="kc num">${r(m.tot.k)} kcal</span></div>
       ${m.tpl.h?`<p class="how">👩‍🍳 ${esc(m.tpl.h)}</p>`:''}
-      <ul class="items">${m.items.map((it,ii)=>{const F=FOODS[it.id];const u=F.unit?`${it.g/F.unit} ${I18N.unit(F,it.g/F.unit)}`:'';return`
+      <ul class="items">${m.items.map((it,ii)=>{const F=FOODS[it.id];const u=MEASURE.label(it.id,it.g);return`
         <li><button type="button" data-m="${mi}" data-i="${ii}"><span class="e">${F.e}</span>
         <span class="nm">${esc(F.n)}<small>${macLine(it)}</small></span>
         <span class="g num">${it.g} ${G}${u?`<small>${u}</small>`:''}</span></button></li>`}).join('')}</ul>
@@ -241,7 +241,9 @@ function infoSheet(F,it){
   $('shT').textContent=F.e+' '+F.n;
   $('shG').textContent=T('Your portion: {0} g → {1} kcal · protein {2} g · carbs {3} g · fat {4} g',it.g,r(it.k),it.p.toFixed(1),it.c.toFixed(1),it.f.toFixed(1));
   $('shPer').innerHTML=[['kcal',F.k],[T('Protein'),F.p+' '+G],[T('Carbs'),F.c+' '+G],[T('Fat'),F.f+' '+G]].map(([l,v])=>`<div><strong>${v}</strong>${l} /100 ${G}</div>`).join('');
-  $('shI').textContent=F.i;$('sheet').classList.add('on');$('shClose').focus();
+  const id=Object.keys(FOODS).find(k=>FOODS[k]===F),ms=id?MEASURE.info(id):[];
+  $('shI').innerHTML=esc(F.i)+(ms.length?`<h4 class="rh">${T('🥄 Household measures')}</h4><ul class="meas">${ms.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:'');
+  $('sheet').classList.add('on');$('shClose').focus();
 }
 /* language */
 document.querySelectorAll('#lang button').forEach(b=>{b.setAttribute('aria-pressed',b.dataset.v===LANG);

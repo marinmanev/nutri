@@ -70,7 +70,7 @@ function recipes(type,T){
 }
 
 const tot=items=>items.reduce((s,i)=>({k:s.k+i.k,p:s.p+i.p,c:s.c+i.c,f:s.f+i.f}),{k:0,p:0,c:0,f:0});
-const itemRows=items=>items.map((it,ii)=>{const F=FOODS[it.id];const u=F.unit?`${it.g/F.unit} ${I18N.unit(F,it.g/F.unit)}`:'';return`
+const itemRows=items=>items.map((it,ii)=>{const F=FOODS[it.id];const u=MEASURE.label(it.id,it.g);return`
   <li><button type="button" data-id="${it.id}" data-g="${it.g}"><span class="e">${F.e}</span>
   <span class="nm">${esc(F.n)}<small>${window.NA.macLine(it)}</small></span>
   <span class="g num">${it.g} ${G}${u?`<small>${u}</small>`:''}</span></button></li>`}).join('');
