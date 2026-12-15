@@ -5,7 +5,7 @@ It works out your daily calories, gives you a meal plan for every day of the yea
 counts your steps all day, tracks GPS workouts and gives you gym programs, in **English and Bulgarian 🇬🇧 🇧🇬**.
 
 ![Android](https://img.shields.io/badge/Android-7.0%2B-3DDC84?logo=android&logoColor=white)
-![Version](https://img.shields.io/badge/version-11.0-e8452c)
+![Version](https://img.shields.io/badge/version-12.0-e8452c)
 ![Languages](https://img.shields.io/badge/languages-English%20%7C%20Български-1fa971)
 ![Offline](https://img.shields.io/badge/works-offline-blue)
 
@@ -35,8 +35,9 @@ counts your steps all day, tracks GPS workouts and gives you gym programs, in **
 
 **Also:**
 - 🥄 **Household measures** next to the grams: *"110 g ≈ 2 medium eggs"*, *"30 g ≈ 3 tbsp chopped onion"*, *"80 g rice ≈ 90 ml · ½ glass"*, *"300 g ≈ 3 small potatoes"*.
+- 💾 **Backup & restore**: save all your data in one file (on the phone or Google Drive) and open it on another phone to continue there.
 - 🔔 **Reminders** for water and meals, and a **midnight summary** of yesterday's steps.
-- 💾 Saved every minute. Everything stays **on your phone**, with no account and no cloud.
+- 💾 Saved every minute. Everything stays **on your phone**, with no account and no cloud (unless you save a backup to Google Drive yourself).
 - 🌐 Whole app, including notifications, in **English or Bulgarian**.
 
 ---

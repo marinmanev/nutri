@@ -126,8 +126,69 @@ public class MainActivity extends Activity implements SensorEventListener {
         } catch (SecurityException e) { sendLoc(null); }
     }
 
+    /* ---------- backup & restore (Backup.java) ---------- */
+    private static final int REQ_SAVE = 41, REQ_OPEN = 42;
+    private String pendingWeb;
+
+    private void jsBackup(String status, String info) {
+        final String js = "window.onNativeBackup&&onNativeBackup(" + org.json.JSONObject.quote(status) + "," + org.json.JSONObject.quote(info == null ? "" : info) + ")";
+        web.post(() -> web.evaluateJavascript(js, null));
+    }
+
+    private String appVersion() {
+        try { return getPackageManager().getPackageInfo(getPackageName(), 0).versionName; } catch (Exception e) { return ""; }
+    }
+
+    @Override
+    protected void onActivityResult(int req, int res, Intent data) {
+        super.onActivityResult(req, res, data);
+        if (req != REQ_SAVE && req != REQ_OPEN) return;
+        final android.net.Uri uri = data == null ? null : data.getData();
+        if (res != RESULT_OK || uri == null) { jsBackup("cancel", ""); return; }
+        if (req == REQ_SAVE) {
+            final String w = pendingWeb; pendingWeb = null;
+            new Thread(() -> {
+                try { Backup.write(this, uri, w, appVersion()); jsBackup("saved", name(uri)); }
+                catch (Exception e) { jsBackup("error", String.valueOf(e.getMessage())); }
+            }).start();
+        } else {
+            new Thread(() -> {
+                try {
+                    final String w = Backup.read(this, uri);
+                    runOnUiThread(() -> DailyService.sync(this));
+                    final String js = "window.onNativeRestore&&onNativeRestore(" + org.json.JSONObject.quote(w) + ")";
+                    web.post(() -> web.evaluateJavascript(js, null));
+                } catch (IllegalArgumentException e) { jsBackup("notbackup", ""); }
+                catch (Exception e) { jsBackup("error", String.valueOf(e.getMessage())); }
+            }).start();
+        }
+    }
+
+    private String name(android.net.Uri uri) {
+        try (android.database.Cursor c = getContentResolver().query(uri, new String[]{android.provider.OpenableColumns.DISPLAY_NAME}, null, null, null)) {
+            if (c != null && c.moveToFirst()) return c.getString(0);
+        } catch (Exception ignored) {}
+        return "";
+    }
+
     class Bridge {
         @JavascriptInterface public boolean isNative() { return true; }
+        /** Saves a backup file; the user picks where (phone, Google Drive, …). Answers via onNativeBackup(status, info). */
+        @JavascriptInterface public void backupExport(final String webJson, final String fileName) {
+            runOnUiThread(() -> {
+                pendingWeb = webJson;
+                Intent i = new Intent(Intent.ACTION_CREATE_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE)
+                    .setType("application/json").putExtra(Intent.EXTRA_TITLE, fileName);
+                try { startActivityForResult(i, REQ_SAVE); } catch (Exception e) { jsBackup("error", e.getMessage()); }
+            });
+        }
+        /** Opens a backup file and restores it. Answers via onNativeRestore(webJson) or onNativeBackup(status, info). */
+        @JavascriptInterface public void backupImport() {
+            runOnUiThread(() -> {
+                Intent i = new Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("*/*");
+                try { startActivityForResult(i, REQ_OPEN); } catch (Exception e) { jsBackup("error", e.getMessage()); }
+            });
+        }
         @JavascriptInterface public boolean hasPerm(String which) { return has(which); }
         @JavascriptInterface public void requestPerm(final String which) {
             runOnUiThread(() -> {

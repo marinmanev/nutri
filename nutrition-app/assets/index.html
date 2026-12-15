@@ -81,6 +81,15 @@
       <div class="sw"><span><b>Meals</b><br><span class="muted">Breakfast, snacks, lunch and dinner</span></span><input type="checkbox" id="remM"></div>
       <p class="muted" id="remNote" style="margin:8px 0 0"></p>
     </div>
+    <div class="card">
+      <h2><span class="ic">💾</span>Backup & restore</h2>
+      <p class="muted" style="margin:0 0 10px">Save all your data in one file: settings, meal plan, gym progress, GPS workouts, steps, reminders and location history. Keep it on Google Drive, or open it on a new phone to continue there.</p>
+      <button type="button" class="btn" id="bkSave">💾 Save backup file</button>
+      <button type="button" class="ghost" id="bkLoad" style="margin-top:8px">📂 Restore from a backup file</button>
+      <input type="file" id="bkFile" accept=".json,application/json" hidden>
+      <p class="muted" id="bkLast" style="margin:10px 0 0"></p>
+      <p class="muted" id="bkMsg" style="margin:6px 0 0"></p>
+    </div>
     <p class="warn">Estimates from the Mifflin–St Jeor formula for healthy adults. Not for pregnancy, breastfeeding, people under 18 or with a medical condition: ask a doctor or dietitian first.</p>
   </section>
 
@@ -315,5 +324,6 @@
 <script src="route.js"></script>
 <script src="history.js"></script>
 <script src="gym.js"></script>
+<script src="backup.js"></script>
 </body>
 </html>
