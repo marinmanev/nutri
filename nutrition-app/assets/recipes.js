@@ -3,7 +3,7 @@
 (function(){
 const g=i=>`${i.g} ${G}`;
 const nm=id=>FOODS[id].n.replace(/ \(.*\)/,'').toLowerCase();
-const ng=i=>`${nm(i.id)} (${g(i)})`;
+const ng=i=>{const u=MEASURE.short(i.id,i.g);return`${nm(i.id)} (${g(i)}${u?' ≈ '+u:''})`};
 const list=a=>a.length<2?a.join(''):a.slice(0,-1).join(', ')+T(' and ')+a[a.length-1];
 
 // cooking minutes and how-to per product (phase: start = long cooking carbs, main = protein, veg = cooked veg)

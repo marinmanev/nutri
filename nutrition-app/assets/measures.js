@@ -9,14 +9,17 @@ const BG=I18N.BG;
 const M={
   egg:{c:[45,55,65],w:1,n:'egg'}, eggwhite:{pc:33,w:1,n:'white'},
   potato:{c:[100,170,250],n:'potato'}, sweetpot:{c:[130,200,300],n:'sweetpot'},
-  onion:{c:[70,110,170],n:'onion',sp:10,spl:'chopped'}, tomato:{c:[80,120,200],n:'tomato'},
+  onion:{c:[70,110,170],n:'onion',sp:10,spl:'chopped',gl:130,gll:'chopped'}, tomato:{c:[80,120,200],n:'tomato'},
   cucumber:{c:[120,200,300],n:'cucumber'}, pepper:{c:[70,120,180],n:'pepper'},
   zucchini:{c:[150,250,350],n:'zucchini'}, carrot:{c:[50,75,110],n:'carrot'},
   eggplant:{c:[200,300,450],n:'eggplant'}, leek:{c:[90,130,180],n:'leek'},
   mushroom:{c:[10,18,30],w:1,n:'mushroom'},
   apple:{c:[120,150,200],n:'apple'}, banana:{c:[80,110,140],n:'banana'},
   orange:{c:[130,170,230],n:'orange'}, avocado:{c:[110,140,180],n:'avocado'},
-  chicken:{c:[150,200,280],n:'fillet'}, chthigh:{c:[90,110,130],w:1,n:'thigh'},
+  chicken:{c:[150,200,280],n:'fillet'}, turkey:{c:[150,200,280],n:'fillet'},
+  pork:{c:[100,150,200],n:'steak'}, porkneck:{c:[120,180,250],n:'steak'}, veal:{c:[100,150,200],n:'steak'},
+  lamb:{c:[120,180,250],n:'steak'}, rabbit:{c:[120,160,220],n:'rleg'}, liver:{pc:35,w:1,n:'liver'},
+  beef:{pc:100,n:'patty',sp:15}, mince:{pc:100,n:'patty',sp:15}, tofu:{pc:200,n:'block'}, chthigh:{c:[90,110,130],w:1,n:'thigh'},
   salmon:{c:[120,150,200],n:'fillet'}, cod:{c:[120,170,250],n:'fillet'}, duck:{c:[150,200,250],n:'fillet'},
   bread:{pc:35,n:'slice'}, rye:{pc:35,n:'slice'}, tortilla:{pc:65,n:'tortilla'},
   ricecake:{pc:9,w:1,n:'cake'}, filo:{pc:22,w:1,n:'sheet'},
@@ -25,7 +28,7 @@ const M={
   almonds:{pc:1.2,w:1,n:'almond'}, walnuts:{pc:3.3,w:1,n:'half'},
   oil:{sp:10}, honey:{sp:21}, pb:{sp:16}, hummus:{sp:15}, feta:{sp:10,spl:'crumbled'},
   gyog:{sp:20,ml:1.05}, yogurt:{ml:1.03}, milk:{ml:1.03}, cottage:{sp:20,gl:220},
-  rice:{ml:.85}, buckwheat:{ml:.85}, quinoa:{ml:.85}, lentils:{ml:.85}, whitebean:{ml:.8}, oats:{ml:.4}, pasta:{gl:90},
+  rice:{ml:.85,sp:13}, buckwheat:{ml:.85,sp:13}, quinoa:{ml:.85,sp:12}, lentils:{ml:.85,sp:13}, whitebean:{ml:.8,sp:12}, oats:{ml:.4,sp:6}, pasta:{gl:90},
   berries:{gl:140}, broccoli:{gl:75}, spinach:{gl:30}, salad:{gl:30}, beans:{gl:85}, peas:{gl:130}, cabbage:{gl:70}
 };
 // nouns: [EN one, EN many, BG one, BG many (count form), BG gender]
@@ -43,7 +46,10 @@ const N={
   cslice:['slice','slices','резен','резена','m'], tortilla:['tortilla','tortillas','тортила','тортили','f'],
   cake:['rice cake','rice cakes','оризовка','оризовки','f'], sheet:['sheet','sheets','кора','кори','f'],
   can:['can','cans','консерва','консерви','f'], almond:['almond','almonds','бадем','бадема','m'],
-  half:['walnut half','walnut halves','половинка орех','половинки орех','f']
+  half:['walnut half','walnut halves','половинка орех','половинки орех','f'],
+  steak:['steak','steaks','пържола','пържоли','f'], rleg:['rabbit leg','rabbit legs','заешко бутче','заешки бутчета','n'],
+  liver:['liver','livers','дробче','дробчета','n'], patty:['palm-size patty','palm-size patties','кюфте колкото длан','кюфтета колкото длан','n'],
+  block:['block','blocks','пакет','пакета','m']
 };
 const SIZE_EN=['small','medium','large'];
 const SIZE_BG={m:['малък','среден','голям'],f:['малка','средна','голяма'],n:['малко','средно','голямо'],p:['малки','средни','големи']};
@@ -103,7 +109,7 @@ function label(id,g){
   if(m.pc){const p=piece(m,g);if(p)out.push(p)}
   if(m.sp&&((!out.length&&(!m.ml||g<=60))||(m.spl&&g<=40))){const s=spoon(m,g);if(s)out.push(s)}
   if(m.ml){const v=g/m.ml;out.push(ml(v));const gl=v>=40&&v<1000?glass(v/200):'';if(gl)out.push(gl)}
-  else if(m.gl&&out.length<2){const gl=glass(g/m.gl);if(gl)out.push(gl)}
+  else if(m.gl&&out.length<2){const gl=glass(g/m.gl);if(gl)out.push(gl+(m.gll?' '+W[m.gll]:''))}
   return out.length?'≈ '+out.slice(0,2).join(' · '):'';
 }
 function info(id){
@@ -113,8 +119,10 @@ function info(id){
   if(m.pc)L.push('1 '+noun(m.n,1)+' ≈ '+(m.pc<5?m.pc.toString().replace('.',BG?',':'.')+' '+W.g:G1(m.pc)));
   if(m.sp){L.push('1 '+W.tbsp+(m.spl?' '+W[m.spl]:'')+' ≈ '+G1(m.sp));if(!m.spl)L.push('1 '+W.tsp+' ≈ '+G1(m.sp/3))}
   if(m.ml)L.push(W.gl200+' ≈ '+G1(200*m.ml));
-  else if(m.gl)L.push(W.gl200+' ≈ '+G1(m.gl));
+  else if(m.gl)L.push(W.gl200+(m.gll?' '+W[m.gll]:'')+' ≈ '+G1(m.gl));
   return L;
 }
-window.MEASURE={label,info};
+// short form for recipe steps: the first measure only, without "≈"
+const short=(id,g)=>{const l=label(id,g);return l?l.slice(2).split(' · ')[0]:''};
+window.MEASURE={label,info,short};
 })();
