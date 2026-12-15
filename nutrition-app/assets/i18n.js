@@ -19,7 +19,7 @@ function data(){
   Object.keys(FOODS).forEach(id=>{const f=FOODS[id],b=B.foods[id];if(!b)return;
     f.en=f.n;f.n=tr(f.n,b[0]);f.i=tr(f.i,b[1]);if(b[2]){f.un=b[2];f.uns=b[3]}});
   Object.keys(MEALS).forEach(k=>MEALS[k].forEach((m,i)=>{const b=(B.meals[k]||[])[i];if(!b)return;
-    m.en=m.n;m.n=tr(m.n,b[0]);if(m.h&&b[1])m.h=tr(m.h,b[1])}));
+    m.en=m.n;m.n=tr(m.n,b[0]);if(m.h&&b[1])m.h=tr(m.h,b[1]);if(m.st&&b[2])m.st=b[2]}));
   Object.keys(LEVELS).forEach(k=>{const L=LEVELS[k],b=B.levels[k];if(!b)return;
     L.name=b.name;L.sub=b.sub;L.eat=b.eat;L.drink=b.drink;L.slots.forEach((s,i)=>{if(b.slots[i])s[2]=b.slots[i]})});
   if(B.tips&&B.tips.length===TIPS.length)B.tips.forEach((t,i)=>TIPS[i]=t);

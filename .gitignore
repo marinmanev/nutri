@@ -12,3 +12,6 @@ keystore.pass
 .env
 *.idsig
 *.7z
+# release script output and notes
+release.log
+release-notes.txt

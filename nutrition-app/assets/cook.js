@@ -3,14 +3,14 @@
 const {S,save,base,target,scale,macros,r,esc}=window.NA;
 const $=id=>document.getElementById(id);
 const GROUPS=[
-  ['protein',T('🍗 Protein'),['chicken','turkey','turkeysl','beef','salmon','cod','tuna','tofu','egg','eggwhite','gyog','cottage','mozz','lentils','chickpeas']],
-  ['carb',T('🌾 Carbs & grains'),['oats','buckwheat','rice','pasta','quinoa','potato','sweetpot','bread','rye','tortilla','ricecake','milk','yogurt']],
+  ['protein',T('🍗 Protein'),['chicken','chthigh','turkey','turkeysl','beef','veal','pork','porkneck','mince','lamb','rabbit','duck','liver','salmon','cod','tuna','tofu','egg','eggwhite','gyog','cottage','mozz','lentils','chickpeas','whitebean']],
+  ['carb',T('🌾 Carbs & grains'),['oats','buckwheat','rice','pasta','quinoa','potato','sweetpot','bread','rye','tortilla','ricecake','filo','milk','yogurt']],
   ['veg',T('🥦 Vegetables'),Object.keys(FOODS).filter(k=>FOODS[k].veg)],
   ['fruit',T('🍎 Fruit & sweet'),['banana','apple','orange','berries','honey']],
-  ['fat',T('🫒 Fats & extras'),['oil','avocado','pb','almonds','walnuts','feta','hummus']]
+  ['fat',T('🫒 Fats & extras'),['oil','avocado','pb','almonds','walnuts','feta','kashkaval','hummus']]
 ];
 const CAT={};GROUPS.forEach(([g,,ids])=>ids.forEach(id=>CAT[id]=g));
-const FATG={oil:8,avocado:50,pb:12,almonds:15,walnuts:12,feta:30,hummus:40};
+const FATG={oil:8,avocado:50,pb:12,almonds:15,walnuts:12,feta:30,kashkaval:30,hummus:40};
 const PANTRY=new Set(['oil','onion']);
 const TYPES=[['breakfast',T('Breakfast')],['lunch',T('Lunch')],['dinner',T('Dinner')],['snack',T('Snack')]];
 if(!Array.isArray(S.ck))S.ck=['chicken','rice','broccoli','tomato','oil'];

@@ -29,13 +29,33 @@ const COOK={
   mushroom:['veg',6,i=>T('Slice {0} mushrooms and sauté 5–6 min until golden.',g(i))],
   carrot:['veg',8,i=>T('Slice {0} carrots and steam or boil for 8 min (or grate them raw).',g(i))],
   spinach:['veg',2,i=>T('Add {0} spinach to the pan for the last 1–2 min until it wilts.',g(i))],
-  onion:['veg',4,i=>T('Chop {0} onion and soften it in the pan for 3–4 min.',g(i))]
+  onion:['veg',4,i=>T('Chop {0} onion and soften it in the pan for 3–4 min.',g(i))],
+  // v10: more meats and Bulgarian products
+  pork:['main',15,i=>T('Cut {0} pork into steaks or strips and season with salt, pepper and paprika. Pan-fry or grill 5–7 min per side until cooked through (no pink).',g(i))],
+  porkneck:['main',12,i=>T('Season {0} pork neck steak with salt, pepper and savory. Grill or pan-fry 5–6 min per side until cooked through.',g(i))],
+  mince:['main',15,i=>T('Mix {0} mince with grated onion, salt, cumin and black pepper. Shape small kyufteta and grill or bake them 6–8 min per side until cooked through.',g(i))],
+  lamb:['main',12,i=>T('Season {0} lamb with salt, pepper, thyme and garlic. Grill or pan-fry 4–6 min per side.',g(i))],
+  rabbit:['main',55,i=>T('Season {0} rabbit pieces with salt, pepper, thyme and garlic. Bake covered with foil at 180 °C for 45 min, then 10 min without foil until golden.',g(i))],
+  veal:['main',10,i=>T('Cut {0} veal into thin steaks or strips, season with salt, pepper and paprika, and pan-fry 3–4 min per side.',g(i))],
+  duck:['main',15,i=>T('Season {0} duck breast with salt, pepper and thyme. Cook in a hot non-stick pan 4–5 min per side, let it rest 5 min, then slice.',g(i))],
+  chthigh:['main',20,i=>T('Season {0} chicken thigh with salt, pepper, paprika and garlic. Bake at 200 °C for 25 min or pan-fry 7–8 min per side until cooked through.',g(i))],
+  liver:['main',10,i=>T('Clean {0} chicken livers and fry them with a little onion 5–6 min until they are no longer pink inside. Add salt only at the end.',g(i))],
+  whitebean:['start',90,i=>T('Soak {0} white beans overnight. Drain, cover with fresh water and simmer 60–90 min until soft. Add salt at the end.',g(i))],
+  eggplant:['veg',15,i=>T('Cut {0} eggplant into slices or cubes, brush with a little oil and bake or grill 12–15 min (do not fry it).',g(i))],
+  cabbage:['veg',20,i=>T('Chop {0} cabbage (rinse sauerkraut) and stew it with a little water, paprika and black pepper for 20 min, or eat it raw as a salad.',g(i))],
+  leek:['veg',8,i=>T('Wash {0} leek well, cut it into rings and soften it in the pan for 6–8 min.',g(i))],
+  peas:['veg',6,i=>T('Boil {0} peas for 5–6 min (frozen ones 3–4 min), then drain.',g(i))]
 };
 const RAWVEG=['salad','tomato','cucumber'];
 const NUTS=['almonds','walnuts'];
 const FRUIT=['banana','apple','orange','berries'];
 const SPICE={chicken:'paprika, garlic and thyme',turkey:'oregano and garlic',beef:'cumin, garlic and parsley',salmon:'lemon and dill',cod:'lemon, dill and black pepper',
-  tofu:'soy sauce, ginger and chili',egg:'black pepper and chives',lentils:'cumin and turmeric',chickpeas:'cumin and smoked paprika'};
+  tofu:'soy sauce, ginger and chili',egg:'black pepper and chives',lentils:'cumin and turmeric',chickpeas:'cumin and smoked paprika',
+  pork:'paprika, savory and black pepper',porkneck:'paprika, savory and black pepper',mince:'cumin, savory and black pepper',lamb:'thyme, mint and garlic',rabbit:'thyme, bay leaf and garlic',veal:'paprika, bay leaf and parsley',duck:'thyme and black pepper',chthigh:'paprika, garlic and dill',liver:'paprika and black pepper',whitebean:'dried mint and savory'};
+
+// dish template with its own steps (Bulgarian dishes): {id} in a step -> amount of that product
+const own=name=>Object.keys(MEALS).reduce((a,k)=>a.concat(MEALS[k]),[]).find(m=>m.n===name&&m.st);
+function amount(i){const F=FOODS[i.id];if(F.unit){const n=i.g/F.unit;return n+' '+I18N.unit(F,n)}return g(i)}
 
 function recipe(name,hint,items,type){
   const ids=items.map(i=>i.id),has=id=>ids.includes(id),get=id=>items.find(i=>i.id===id);
@@ -49,6 +69,14 @@ function recipe(name,hint,items,type){
 
   steps.push(veg.length&&fruit.length?T('Weigh all products (grams below) and wash the vegetables and fruit.'):
     veg.length?T('Weigh all products (grams below) and wash the vegetables.'):fruit.length?T('Weigh all products (grams below) and wash the fruit.'):T('Weigh all products (grams below).'));
+
+  // ---- dishes with their own recipe
+  const tpl=own(name);
+  if(tpl){
+    tpl.st.forEach(x=>steps.push(x.replace(/\{(\w+)\}/g,(m,id)=>has(id)?amount(get(id)):'')));
+    const sp=items.find(i=>SPICE[i.id]);
+    return{min:tpl.min||30,steps,tip:sp?T('Spices add taste with 0 kcal: try {0}.',T(SPICE[sp.id])):T('Use herbs, lemon and spices instead of sauces: they add taste without calories.')};
+  }
 
   // ---- snacks: simple
   if(type==='snack'){
@@ -134,7 +162,7 @@ function recipe(name,hint,items,type){
   const startMin=Math.max(0,...parts.start.map(i=>COOK[i.id][1]));
   const mainMin=parts.main.reduce((s,i)=>s+(i.boil?9:COOK[i.id][1]),0);
   const vegMin=Math.max(0,...parts.veg.map(i=>COOK[i.id][1]));
-  const panP=['chicken','turkey','beef','tofu','chickpeas'];
+  const panP=['chicken','turkey','beef','tofu','chickpeas','pork','porkneck','mince','lamb','veal','duck','chthigh','liver'];
   parts.start.forEach(i=>steps.push(COOK[i.id][2](i)+(parts.main.length||parts.veg.length?' '+T('Meanwhile, go on with the next steps.'):'')));
   const cutList=[...rawVeg,...items.filter(i=>i.id==='avocado')];
   if(cutList.length)steps.push(T('Cut {0}.',list(cutList.map(ng)))+(has('avocado')?' '+T('Mash the avocado with a fork, salt and lemon.'):''));

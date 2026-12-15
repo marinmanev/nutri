@@ -44,7 +44,7 @@ function scale(items,tgt){
 }
 function buildDay(d,key,t){
   const n=doy(d),y=d.getFullYear(),L=LEVELS[key];
-  const s1=(n*3)%10;let s2=(n*7+4)%10;if(s2===s1)s2=(s2+1)%10;
+  const SN=MEALS.snack.length,s1=(n*3)%SN;let s2=(n*7+4)%SN;if(s2===s1)s2=(s2+1)%SN;
   const idx={breakfast:n*7+y,lunch:n*5+3,dinner:n*9+7};const snacks=[s1,s2];let si=0;
   const meals=L.slots.map(([type,share,label,time])=>{
     const tpl=type==='snack'?pick(MEALS.snack,snacks[si++]):pick(MEALS[type],idx[type]);
